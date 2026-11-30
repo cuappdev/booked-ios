@@ -25,6 +25,7 @@ struct FilterOption: Hashable {
 }
 
 struct HomeView: View {
+    @Environment(\.openURL) private var openURL
     @State private var viewModel: HomeViewModel
 
     @State private var showFilters = false
@@ -117,7 +118,7 @@ struct HomeView: View {
                 isFavorite: viewModel.isFavorite(library),
                 onToggleFavorite: { viewModel.toggleFavorite(library) },
                 onBack: { selectedLibrary = nil },
-                onBook: { /* TODO: start booking flow */ }
+                onBook: { if let url = library.bookingURL { openURL(url) } }
             )
         }
     }

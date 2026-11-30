@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ProfileView: View {
+    @Environment(\.openURL) private var openURL
     @State private var viewModel: ProfileViewModel
 
     private let tabBarClearance: CGFloat = 76
@@ -53,7 +54,7 @@ struct ProfileView: View {
                 isFavorite: viewModel.isFavorite(library),
                 onToggleFavorite: { viewModel.toggleFavorite(library) },
                 onBack: { viewModel.selectedLibrary = nil },
-                onBook: { /* TODO: start booking flow */ }
+                onBook: { if let url = library.bookingURL { openURL(url) } }
             )
         }
     }
@@ -95,7 +96,7 @@ struct ProfileView: View {
                         ForEach(bookings) { library in
                             RecentBookingCard(
                                 library: library,
-                                onBook: { /* TODO: start booking flow */ }
+                                onBook: { if let url = library.bookingURL { openURL(url) } }
                             )
                             .containerRelativeFrame(.horizontal) { width, _ in
                                 bookings.count > 1 ? width - 20 : width

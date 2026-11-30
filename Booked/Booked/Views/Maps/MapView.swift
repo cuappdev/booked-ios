@@ -103,7 +103,7 @@ struct MapView: View {
                 isFavorite: viewModel.isFavorite(space),
                 onToggleFavorite: { viewModel.toggleFavorite(space) },
                 onBack: { selectedSpace = nil },
-                onBook: { /* TODO: start booking flow */ }
+                onBook: { if let url = space.bookingURL { openURL(url) } }
             )
         }
         .alert("Location access is off", isPresented: $viewModel.showsLocationDeniedAlert) {

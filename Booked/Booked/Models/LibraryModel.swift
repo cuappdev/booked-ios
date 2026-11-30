@@ -32,10 +32,18 @@ struct Library: Identifiable, Equatable, Hashable {
     var spaceInfo: SpaceInfo
     var features: Features
     var imageUrl: String?
+    /// Where "Book Now" / "Request Room" sends the user: the room's reservation page,
+    /// falling back to its Cornell library-spaces page. Nil for sample data.
+    var bookingUrl: String? = nil
 
     var imageURL: URL? {
         guard let imageUrl, let url = URL(string: imageUrl) else { return nil }
         return url
+    }
+
+    var bookingURL: URL? {
+        guard let bookingUrl else { return nil }
+        return URL(string: bookingUrl)
     }
 
     var displayImageURL: URL? {
@@ -69,6 +77,7 @@ extension Library {
             audienceTypes: dto.audiences
         )
         self.imageUrl = dto.imageUrl
+        self.bookingUrl = dto.reservationUrl ?? dto.sourceUrl
     }
 }
 
