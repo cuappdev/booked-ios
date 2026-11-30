@@ -17,6 +17,7 @@ final class Network {
     private let session: URLSession
     private let baseURL: URL
     private let decoder = JSONDecoder()
+    private let encoder = JSONEncoder()
 
     private init(baseURL: URL = BookedEnvironment.baseURL) {
         let configuration = URLSessionConfiguration.default
@@ -26,14 +27,59 @@ final class Network {
         self.baseURL = baseURL
     }
 
-    /// Performs a GET request against `path` and decodes the JSON body into `T`.
-    func get<T: Decodable>(_ path: String, as type: T.Type = T.self) async throws -> T {
+    // MARK: - Public requests
+
+    /// Performs a GET and decodes the JSON body into `T`.
+    func get<T: Decodable>(_ path: String, as type: T.Type = T.self, bearer: String? = nil) async throws -> T {
+        let data = try await send(path, method: "GET", body: Optional<Int>.none, bearer: bearer)
+        return try decode(data, from: path)
+    }
+
+    /// Performs a request with a JSON body and decodes the JSON response into `T`.
+    func send<Body: Encodable, T: Decodable>(
+        _ path: String,
+        method: String,
+        body: Body?,
+        bearer: String? = nil,
+        as type: T.Type = T.self
+    ) async throws -> T {
+        let data = try await send(path, method: method, body: body, bearer: bearer)
+        return try decode(data, from: path)
+    }
+
+    /// Performs a request expecting no response body (e.g. a 204).
+    @discardableResult
+    func sendNoContent<Body: Encodable>(
+        _ path: String,
+        method: String,
+        body: Body? = Optional<Int>.none,
+        bearer: String? = nil
+    ) async throws -> Void {
+        _ = try await send(path, method: method, body: body, bearer: bearer)
+    }
+
+    // MARK: - Core
+
+    private func send<Body: Encodable>(
+        _ path: String,
+        method: String,
+        body: Body?,
+        bearer: String?
+    ) async throws -> Data {
         let url = baseURL.appendingPathComponent(path)
         var request = URLRequest(url: url)
-        request.httpMethod = "GET"
+        request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
 
-        Logger.services.log("GET \(url.absoluteString)")
+        if let bearer {
+            request.setValue("Bearer \(bearer)", forHTTPHeaderField: "Authorization")
+        }
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try encoder.encode(body)
+        }
+
+        Logger.services.log("\(method) \(url.absoluteString)")
 
         let data: Data
         let response: URLResponse
@@ -54,6 +100,10 @@ final class Network {
             throw APIError.server(status: http.statusCode, message: message)
         }
 
+        return data
+    }
+
+    private func decode<T: Decodable>(_ data: Data, from path: String) throws -> T {
         do {
             return try decoder.decode(T.self, from: data)
         } catch {

@@ -4,6 +4,6 @@
 xcuserdata/
 build/
 
-## Secrets — the Google config holds client IDs, so keep it out of git.
-## Keys.xcconfig only has the public backend URLs, so it's committed to keep CI/teammates unblocked.
-BookedSecrets/GoogleService-Info.plist
+## Secrets — distributed out-of-band, like UpliftSecrets. Holds Keys.xcconfig
+## (server URLs + Google client IDs). Keep the whole folder out of git.
+BookedSecrets/
