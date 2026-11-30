@@ -13,6 +13,8 @@
 	<string>$(BOOKED_PROD_URL)</string>
 	<key>GIDClientID</key>
 	<string>$(GID_CLIENT_ID)</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Booked uses your location to show nearby study spaces and center the campus map on you.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
