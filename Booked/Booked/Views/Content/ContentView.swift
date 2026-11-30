@@ -76,7 +76,7 @@ struct ContentView: View {
                     onCancel: { showLogoutConfirmation = false },
                     onConfirm: {
                         showLogoutConfirmation = false
-                        // TODO: clear session and return to LoginView
+                        Task { await UserSessionManager.shared.logout() }
                     }
                 )
                 .transition(.opacity)
@@ -85,6 +85,7 @@ struct ContentView: View {
         .animation(.easeInOut(duration: 0.2), value: showLogoutConfirmation)
         .background(Constants.Colors.creamBg.ignoresSafeArea())
         .environment(\.showLibraryOnMap, { library in showOnMap(library) })
+        .task { await favorites.load() }
         .onChange(of: selectedTab) {
             if selectedTab == .map { hasVisitedMap = true }
         }

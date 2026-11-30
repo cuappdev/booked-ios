@@ -25,6 +25,8 @@ struct Library: Identifiable, Equatable, Hashable {
     }
 
     var id: Int
+    /// The backend room UUID, used for the authed /favorites endpoints. Nil for sample data.
+    var roomId: String? = nil
     var title: String
     var slug: String
     var spaceInfo: SpaceInfo
@@ -49,6 +51,7 @@ extension Library {
     /// The app's `id` is the room's numeric Cornell `sourceId`; `spaceId` keeps the raw string.
     init(dto: RoomDTO, libraryName: String?) {
         self.id = Int(dto.sourceId) ?? abs(dto.id.hashValue)
+        self.roomId = dto.id
         self.title = dto.title
         self.slug = dto.slug
         self.spaceInfo = SpaceInfo(

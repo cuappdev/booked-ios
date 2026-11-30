@@ -80,6 +80,39 @@ final class UserSessionManager {
         return response.accessToken
     }
 
+    /// Runs an authed request with the current access token, transparently refreshing once on a
+    /// 401 and retrying. If the refresh itself fails, the session is cleared (app returns to login).
+    func authorizedRequest<T>(_ perform: (String) async throws -> T) async throws -> T {
+        guard let token = accessToken else {
+            throw APIError.server(status: 401, message: "Not signed in")
+        }
+        do {
+            return try await perform(token)
+        } catch APIError.server(let status, _) where status == 401 {
+            do {
+                let newToken = try await refreshSession()
+                return try await perform(newToken)
+            } catch {
+                clear()
+                throw error
+            }
+        }
+    }
+
+    /// On launch, validates a stored session by refreshing it. Only clears the session when the
+    /// server explicitly rejects the refresh token (401/403); keeps it on offline/transient errors.
+    func restoreSession() async {
+        guard isSignedIn else { return }
+        do {
+            try await refreshSession()
+        } catch APIError.server(let status, _) where status == 401 || status == 403 {
+            Logger.services.log("Stored session rejected (\(status)); signing out.")
+            clear()
+        } catch {
+            Logger.services.log("Session restore deferred (offline/transient): \(error.localizedDescription)")
+        }
+    }
+
     /// Invalidates the refresh token server-side (best effort) and clears local session.
     func logout() async {
         if let refreshToken {
