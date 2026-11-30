@@ -13,14 +13,12 @@ struct ProfileView: View {
     private let tabBarClearance: CGFloat = 76
 
     init(
-        userName: String = "Lorna",
         store: LibraryStore,
         favorites: FavoritesStore,
         onRequestLogOut: @escaping () -> Void = {}
     ) {
         _viewModel = State(
             initialValue: ProfileViewModel(
-                userName: userName,
                 store: store,
                 favorites: favorites,
                 onRequestLogOut: onRequestLogOut

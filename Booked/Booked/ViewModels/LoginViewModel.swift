@@ -39,7 +39,8 @@ final class LoginViewModel {
                 errorMessage = "No Google ID token was returned."
                 return
             }
-            try await session.login(idToken: idToken)
+            let displayName = result.user.profile?.givenName ?? result.user.profile?.name
+            try await session.login(idToken: idToken, displayName: displayName)
         } catch let error as GIDSignInError where error.code == .canceled {
             // User backed out of the Google sheet — not an error.
         } catch {

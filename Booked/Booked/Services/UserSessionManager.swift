@@ -25,6 +25,7 @@ final class UserSessionManager {
         static let userId = "userId"
         static let netId = "netId"
         static let email = "email"
+        static let displayName = "displayName"
     }
 
     // MARK: Published session state
@@ -44,6 +45,10 @@ final class UserSessionManager {
     private(set) var email: String? {
         didSet { persist(email, forKey: Key.email) }
     }
+    /// The user's name from Google (the backend only returns netId/email). Used for the greeting.
+    private(set) var displayName: String? {
+        didSet { persist(displayName, forKey: Key.displayName) }
+    }
 
     var isSignedIn: Bool { accessToken != nil && refreshToken != nil }
 
@@ -59,14 +64,18 @@ final class UserSessionManager {
         self.userId = keychain.get(forKey: Key.userId)
         self.netId = keychain.get(forKey: Key.netId)
         self.email = keychain.get(forKey: Key.email)
+        self.displayName = keychain.get(forKey: Key.displayName)
     }
 
     // MARK: Session lifecycle
 
-    /// Exchanges a Google ID token for a Booked session and stores it.
-    func login(idToken: String) async throws {
+    /// Exchanges a Google ID token for a Booked session and stores it. `displayName` comes from
+    /// the Google profile (the backend doesn't return a name) and is kept only if non-nil, so a
+    /// token refresh — which has no profile — doesn't wipe it.
+    func login(idToken: String, displayName: String? = nil) async throws {
         let response = try await api.login(idToken: idToken)
         apply(response)
+        if let displayName { self.displayName = displayName }
     }
 
     /// Refreshes the session using the stored refresh token. Returns the new access token.
@@ -141,6 +150,7 @@ final class UserSessionManager {
         userId = nil
         netId = nil
         email = nil
+        displayName = nil
     }
 
     private func persist(_ value: String?, forKey key: String) {
