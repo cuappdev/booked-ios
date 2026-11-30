@@ -42,6 +42,33 @@ struct Library: Identifiable, Equatable, Hashable {
     }
 }
 
+// MARK: - Backend mapping
+
+extension Library {
+    /// Builds a `Library` from a backend room, resolving the library name from the join.
+    /// The app's `id` is the room's numeric Cornell `sourceId`; `spaceId` keeps the raw string.
+    init(dto: RoomDTO, libraryName: String?) {
+        self.id = Int(dto.sourceId) ?? abs(dto.id.hashValue)
+        self.title = dto.title
+        self.slug = dto.slug
+        self.spaceInfo = SpaceInfo(
+            library: libraryName ?? "",
+            name: dto.title,
+            description: dto.description ?? "",
+            category: dto.spaceTypes.first ?? "",
+            reservationType: ReservationType(rawValue: dto.reservationType) ?? .walkIn,
+            spaceId: dto.sourceId
+        )
+        self.features = Features(
+            soundLevel: dto.soundLevels,
+            spaceFeatures: dto.amenities,
+            spaceType: dto.spaceTypes,
+            audienceTypes: dto.audiences
+        )
+        self.imageUrl = dto.imageUrl
+    }
+}
+
 //
 //  LibraryModel+SampleData.swift
 //  Booked

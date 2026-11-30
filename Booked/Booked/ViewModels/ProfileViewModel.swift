@@ -23,9 +23,11 @@ final class ProfileViewModel {
 
     let userName: String
 
-    private let libraries: [Library]
+    private let store: LibraryStore
     private let favorites: FavoritesStore
     private let onRequestLogOut: () -> Void
+
+    private var libraries: [Library] { store.libraries }
 
     // MARK: State
 
@@ -37,12 +39,12 @@ final class ProfileViewModel {
 
     init(
         userName: String,
-        libraries: [Library] = Library.sampleData,
+        store: LibraryStore,
         favorites: FavoritesStore,
         onRequestLogOut: @escaping () -> Void = {}
     ) {
         self.userName = userName
-        self.libraries = libraries
+        self.store = store
         self.favorites = favorites
         self.onRequestLogOut = onRequestLogOut
     }

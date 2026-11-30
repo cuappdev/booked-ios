@@ -19,18 +19,35 @@ final class HomeViewModel {
 
     // MARK: State
 
-    var libraries: [Library]
     let favorites: FavoritesStore
     let filters: FilterStore
 
+    private let store: LibraryStore
+
     init(
-        libraries: [Library] = Library.sampleData,
+        store: LibraryStore,
         favorites: FavoritesStore = FavoritesStore(),
         filters: FilterStore = FilterStore()
     ) {
-        self.libraries = libraries
+        self.store = store
         self.favorites = favorites
         self.filters = filters
+    }
+
+    // MARK: Loading
+
+    var libraries: [Library] { store.libraries }
+    var isLoading: Bool { store.isLoading }
+    var loadError: String? { store.loadError }
+
+    @MainActor
+    func load() async {
+        await store.loadIfNeeded()
+    }
+
+    @MainActor
+    func reload() async {
+        await store.load()
     }
 
     // MARK: Filter state (forwarded to the shared store)

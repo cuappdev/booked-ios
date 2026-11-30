@@ -12,6 +12,7 @@ struct ContentView: View {
     @State private var selectedTab: Screen = .home
     @State private var favorites: FavoritesStore
     @State private var filters: FilterStore
+    @State private var libraryStore = LibraryStore()
     @State private var mapViewModel: MapViewModel
     @State private var showLogoutConfirmation = false
     @State private var hasVisitedMap = false
@@ -44,7 +45,7 @@ struct ContentView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             tabContent(.home) {
-                HomeView(favorites: favorites, filters: filters)
+                HomeView(store: libraryStore, favorites: favorites, filters: filters)
             }
 
             if hasVisitedMap || selectedTab == .map {
@@ -55,6 +56,7 @@ struct ContentView: View {
 
             tabContent(.profile) {
                 ProfileView(
+                    store: libraryStore,
                     favorites: favorites,
                     onRequestLogOut: { showLogoutConfirmation = true }
                 )

@@ -14,14 +14,14 @@ struct ProfileView: View {
 
     init(
         userName: String = "Lorna",
-        libraries: [Library] = Library.sampleData,
+        store: LibraryStore,
         favorites: FavoritesStore,
         onRequestLogOut: @escaping () -> Void = {}
     ) {
         _viewModel = State(
             initialValue: ProfileViewModel(
                 userName: userName,
-                libraries: libraries,
+                store: store,
                 favorites: favorites,
                 onRequestLogOut: onRequestLogOut
             )
@@ -202,6 +202,7 @@ struct ProfileView: View {
 
 #Preview {
     ProfileView(
+        store: LibraryStore(libraries: Library.sampleData),
         favorites: FavoritesStore(ids: Library.sampleData.prefix(4).map(\.id))
     )
 }
