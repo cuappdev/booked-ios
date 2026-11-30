@@ -10,9 +10,13 @@ import Foundation
 
 enum BookedEnvironment {
 
-    /// Keys read from Info.plist.
+    /// Keys read from Info.plist. DEBUG builds hit dev, Release builds hit prod.
     enum Keys {
-        static let apiURL = "BOOKED_API_URL"
+#if DEBUG
+        static let baseURL = "BOOKED_DEV_URL"
+#else
+        static let baseURL = "BOOKED_PROD_URL"
+#endif
     }
 
     /// Key-value pairs from Info.plist.
@@ -25,10 +29,10 @@ enum BookedEnvironment {
 
     /// The base URL of the Booked backend.
     ///
-    /// Reads `BOOKED_API_URL` from Info.plist (injected from the Booked secrets xcconfig).
-    /// Falls back to the local dev server in DEBUG so the app runs before secrets are wired up.
+    /// Reads the dev/prod URL from Info.plist (injected from `BookedSecrets/Keys.xcconfig`).
+    /// Falls back to the local dev server in DEBUG so the app runs before the xcconfig is wired up.
     static let baseURL: URL = {
-        if let urlString = infoDict[Keys.apiURL] as? String,
+        if let urlString = infoDict[Keys.baseURL] as? String,
            !urlString.isEmpty,
            let url = URL(string: urlString) {
             return url
@@ -37,7 +41,7 @@ enum BookedEnvironment {
 #if DEBUG
         return URL(string: "http://localhost:4000")!
 #else
-        fatalError("BOOKED_API_URL not found in Info.plist")
+        fatalError("\(Keys.baseURL) not found in Info.plist")
 #endif
     }()
 }

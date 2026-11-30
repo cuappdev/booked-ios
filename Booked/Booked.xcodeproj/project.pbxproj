@@ -24,6 +24,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		BC000000000000000000CF01 /* Keys.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "BookedSecrets/Keys.xcconfig"; sourceTree = SOURCE_ROOT; };
 		292B0250305205BF00C161CF /* Booked.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Booked.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		292B025D305205C100C161CF /* BookedTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BookedTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		292B0267305205C100C161CF /* BookedUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BookedUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -88,6 +89,7 @@
 		292B0247305205BF00C161CF = {
 			isa = PBXGroup;
 			children = (
+				BC000000000000000000CF01 /* Keys.xcconfig */,
 				292B0252305205BF00C161CF /* Booked */,
 				292B0260305205C100C161CF /* BookedTests */,
 				292B026A305205C100C161CF /* BookedUITests */,
@@ -284,6 +286,7 @@
 /* Begin XCBuildConfiguration section */
 		292B026F305205C100C161CF /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = BC000000000000000000CF01 /* Keys.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -348,6 +351,7 @@
 		};
 		292B0270305205C100C161CF /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = BC000000000000000000CF01 /* Keys.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
