@@ -28,10 +28,11 @@ final class MapViewModel {
 
     // MARK: State
 
-    var libraries: [Library]
     let filters: FilterStore
     let favorites: FavoritesStore
     let locationService: LocationService
+
+    private let store: LibraryStore
 
     var cameraPosition: MapCameraPosition = MapViewModel.defaultCamera
     var detent: SheetDetent = .hidden
@@ -40,16 +41,20 @@ final class MapViewModel {
     private(set) var forcedBuildingID: String?
 
     init(
-        libraries: [Library] = Library.sampleData,
+        store: LibraryStore,
         filters: FilterStore,
         favorites: FavoritesStore,
         locationService: LocationService = LocationService()
     ) {
-        self.libraries = libraries
+        self.store = store
         self.filters = filters
         self.favorites = favorites
         self.locationService = locationService
     }
+
+    /// Study spaces from the shared store. Buildings are placed via static coordinates keyed by
+    /// library name; libraries without a known coordinate simply don't get a pin.
+    var libraries: [Library] { store.libraries }
 
     // MARK: Derived state
 

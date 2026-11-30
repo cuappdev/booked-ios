@@ -12,7 +12,7 @@ struct ContentView: View {
     @State private var selectedTab: Screen = .home
     @State private var favorites: FavoritesStore
     @State private var filters: FilterStore
-    @State private var libraryStore = LibraryStore()
+    @State private var libraryStore: LibraryStore
     @State private var mapViewModel: MapViewModel
     @State private var showLogoutConfirmation = false
     @State private var hasVisitedMap = false
@@ -20,9 +20,11 @@ struct ContentView: View {
     init() {
         let favorites = FavoritesStore()
         let filters = FilterStore()
+        let libraryStore = LibraryStore()
         _favorites = State(initialValue: favorites)
         _filters = State(initialValue: filters)
-        _mapViewModel = State(initialValue: MapViewModel(filters: filters, favorites: favorites))
+        _libraryStore = State(initialValue: libraryStore)
+        _mapViewModel = State(initialValue: MapViewModel(store: libraryStore, filters: filters, favorites: favorites))
     }
 
     private func showOnMap(_ library: Library) {

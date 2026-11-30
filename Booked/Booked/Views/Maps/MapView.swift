@@ -153,5 +153,6 @@ struct MapView: View {
 #Preview {
     let filters = FilterStore()
     let favorites = FavoritesStore()
-    MapView(viewModel: MapViewModel(filters: filters, favorites: favorites))
+    let store = LibraryStore(libraries: Library.sampleData)
+    MapView(viewModel: MapViewModel(store: store, filters: filters, favorites: favorites))
 }
