@@ -8,20 +8,19 @@
 import SwiftUI
 
 struct ProfileView: View {
+    @Environment(\.openURL) private var openURL
     @State private var viewModel: ProfileViewModel
 
     private let tabBarClearance: CGFloat = 76
 
     init(
-        userName: String = "Lorna",
-        libraries: [Library] = Library.sampleData,
+        store: LibraryStore,
         favorites: FavoritesStore,
         onRequestLogOut: @escaping () -> Void = {}
     ) {
         _viewModel = State(
             initialValue: ProfileViewModel(
-                userName: userName,
-                libraries: libraries,
+                store: store,
                 favorites: favorites,
                 onRequestLogOut: onRequestLogOut
             )
@@ -55,7 +54,7 @@ struct ProfileView: View {
                 isFavorite: viewModel.isFavorite(library),
                 onToggleFavorite: { viewModel.toggleFavorite(library) },
                 onBack: { viewModel.selectedLibrary = nil },
-                onBook: { /* TODO: start booking flow */ }
+                onBook: { if let url = library.bookingURL { openURL(url) } }
             )
         }
     }
@@ -97,7 +96,7 @@ struct ProfileView: View {
                         ForEach(bookings) { library in
                             RecentBookingCard(
                                 library: library,
-                                onBook: { /* TODO: start booking flow */ }
+                                onBook: { if let url = library.bookingURL { openURL(url) } }
                             )
                             .containerRelativeFrame(.horizontal) { width, _ in
                                 bookings.count > 1 ? width - 20 : width
@@ -202,6 +201,7 @@ struct ProfileView: View {
 
 #Preview {
     ProfileView(
+        store: LibraryStore(libraries: Library.sampleData),
         favorites: FavoritesStore(ids: Library.sampleData.prefix(4).map(\.id))
     )
 }

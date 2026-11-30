@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct LoginView: View {
-    var onSignIn: () -> Void = {}
+    @State private var viewModel = LoginViewModel()
 
     var body: some View {
         ZStack {
@@ -23,12 +23,26 @@ struct LoginView: View {
             VStack(spacing: 20) {
                 Spacer()
 
-                Button(action: onSignIn) {
+                if let error = viewModel.errorMessage {
+                    Text(error)
+                        .font(.system(size: 14))
+                        .foregroundStyle(Constants.Colors.closedRed)
+                        .multilineTextAlignment(.center)
+                }
+
+                Button {
+                    Task { await viewModel.signIn() }
+                } label: {
                     HStack(spacing: 8) {
-                        Image("login_key")
-                            .resizable()
-                            .frame(width: 20, height: 20)
-                        Text("Sign in with NetID")
+                        if viewModel.isSigningIn {
+                            ProgressView()
+                                .tint(.white)
+                        } else {
+                            Image("login_key")
+                                .resizable()
+                                .frame(width: 20, height: 20)
+                            Text("Sign in with NetID")
+                        }
                     }
                     .font(.system(size: 18))
                     .foregroundStyle(.white)
@@ -37,6 +51,7 @@ struct LoginView: View {
                     .background(Constants.Colors.bookedGreen, in: Capsule())
                 }
                 .buttonStyle(.plain)
+                .disabled(viewModel.isSigningIn)
 
                 Image("appdev_logo")
                     .resizable()

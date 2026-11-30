@@ -25,6 +25,7 @@ struct FilterOption: Hashable {
 }
 
 struct HomeView: View {
+    @Environment(\.openURL) private var openURL
     @State private var viewModel: HomeViewModel
 
     @State private var showFilters = false
@@ -32,11 +33,11 @@ struct HomeView: View {
     @State private var showSearch = false
 
     init(
-        libraries: [Library] = Library.sampleData,
+        store: LibraryStore,
         favorites: FavoritesStore = FavoritesStore(),
         filters: FilterStore = FilterStore()
     ) {
-        _viewModel = State(initialValue: HomeViewModel(libraries: libraries, favorites: favorites, filters: filters))
+        _viewModel = State(initialValue: HomeViewModel(store: store, favorites: favorites, filters: filters))
     }
 
     private let columns = [
@@ -73,7 +74,25 @@ struct HomeView: View {
                                 )
                             }
                         }
-                        if viewModel.filtered.isEmpty {
+                        if viewModel.isLoading && viewModel.libraries.isEmpty {
+                            ProgressView()
+                                .frame(maxWidth: .infinity)
+                                .padding(.top, 40)
+                        } else if let error = viewModel.loadError, viewModel.libraries.isEmpty {
+                            VStack(spacing: 12) {
+                                Text(error)
+                                    .font(.subheadline)
+                                    .foregroundStyle(Constants.Colors.secondaryText)
+                                    .multilineTextAlignment(.center)
+                                Button("Try again") {
+                                    Task { await viewModel.reload() }
+                                }
+                                .font(.system(size: 14))
+                                .foregroundStyle(Constants.Colors.bookedGreen)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 40)
+                        } else if viewModel.filtered.isEmpty {
                             Text("No rooms match your search.")
                                 .font(.subheadline)
                                 .foregroundStyle(Constants.Colors.secondaryText)
@@ -88,6 +107,7 @@ struct HomeView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
+        .task { await viewModel.load() }
         .sheet(isPresented: $showFilters) {
             FilterSheetView(filters: viewModel.filters, libraries: viewModel.libraries)
         }
@@ -98,7 +118,7 @@ struct HomeView: View {
                 isFavorite: viewModel.isFavorite(library),
                 onToggleFavorite: { viewModel.toggleFavorite(library) },
                 onBack: { selectedLibrary = nil },
-                onBook: { /* TODO: start booking flow */ }
+                onBook: { if let url = library.bookingURL { openURL(url) } }
             )
         }
     }
@@ -178,5 +198,5 @@ struct HomeView: View {
 
 
 #Preview {
-    HomeView()
+    HomeView(store: LibraryStore(libraries: Library.sampleData))
 }

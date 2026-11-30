@@ -40,6 +40,11 @@ struct Constants {
         static let heroHeight: CGFloat = 380
         static let sheetOverlap: CGFloat = 32
     }
+
+    enum Networking {
+        /// Seconds with no data before a request gives up, so a dead network fails fast.
+        static let requestTimeout: TimeInterval = 15
+    }
 }
 
 extension Color {

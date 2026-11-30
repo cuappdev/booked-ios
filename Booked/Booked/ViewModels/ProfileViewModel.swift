@@ -21,11 +21,17 @@ final class ProfileViewModel {
 
     // MARK: Inputs
 
-    let userName: String
-
-    private let libraries: [Library]
+    private let session: UserSessionManager
+    private let store: LibraryStore
     private let favorites: FavoritesStore
     private let onRequestLogOut: () -> Void
+
+    /// The signed-in user's name, preferring their Google display name and falling back to netId.
+    var userName: String {
+        session.displayName ?? session.netId ?? "there"
+    }
+
+    private var libraries: [Library] { store.libraries }
 
     // MARK: State
 
@@ -36,13 +42,13 @@ final class ProfileViewModel {
     var currentRecentID: Library.ID?
 
     init(
-        userName: String,
-        libraries: [Library] = Library.sampleData,
+        store: LibraryStore,
         favorites: FavoritesStore,
+        session: UserSessionManager = .shared,
         onRequestLogOut: @escaping () -> Void = {}
     ) {
-        self.userName = userName
-        self.libraries = libraries
+        self.session = session
+        self.store = store
         self.favorites = favorites
         self.onRequestLogOut = onRequestLogOut
     }

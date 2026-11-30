@@ -25,20 +25,59 @@ struct Library: Identifiable, Equatable, Hashable {
     }
 
     var id: Int
+    /// The backend room UUID, used for the authed /favorites endpoints. Nil for sample data.
+    var roomId: String? = nil
     var title: String
     var slug: String
     var spaceInfo: SpaceInfo
     var features: Features
     var imageUrl: String?
+    /// Where "Book Now" / "Request Room" sends the user: the room's reservation page,
+    /// falling back to its Cornell library-spaces page. Nil for sample data.
+    var bookingUrl: String? = nil
 
     var imageURL: URL? {
         guard let imageUrl, let url = URL(string: imageUrl) else { return nil }
         return url
     }
 
+    var bookingURL: URL? {
+        guard let bookingUrl else { return nil }
+        return URL(string: bookingUrl)
+    }
+
     var displayImageURL: URL? {
         if let imageURL { return imageURL }
         return URL(string: "https://picsum.photos/\(id)?blur=2")
+    }
+}
+
+// MARK: - Backend mapping
+
+extension Library {
+    /// Builds a `Library` from a backend room, resolving the library name from the join.
+    /// The app's `id` is the room's numeric Cornell `sourceId`; `spaceId` keeps the raw string.
+    init(dto: RoomDTO, libraryName: String?) {
+        self.id = Int(dto.sourceId) ?? abs(dto.id.hashValue)
+        self.roomId = dto.id
+        self.title = dto.title
+        self.slug = dto.slug
+        self.spaceInfo = SpaceInfo(
+            library: libraryName ?? "",
+            name: dto.title,
+            description: dto.description ?? "",
+            category: dto.spaceTypes.first ?? "",
+            reservationType: ReservationType(rawValue: dto.reservationType) ?? .walkIn,
+            spaceId: dto.sourceId
+        )
+        self.features = Features(
+            soundLevel: dto.soundLevels,
+            spaceFeatures: dto.amenities,
+            spaceType: dto.spaceTypes,
+            audienceTypes: dto.audiences
+        )
+        self.imageUrl = dto.imageUrl
+        self.bookingUrl = dto.reservationUrl ?? dto.sourceUrl
     }
 }
 

@@ -12,6 +12,7 @@ struct ContentView: View {
     @State private var selectedTab: Screen = .home
     @State private var favorites: FavoritesStore
     @State private var filters: FilterStore
+    @State private var libraryStore: LibraryStore
     @State private var mapViewModel: MapViewModel
     @State private var showLogoutConfirmation = false
     @State private var hasVisitedMap = false
@@ -19,9 +20,11 @@ struct ContentView: View {
     init() {
         let favorites = FavoritesStore()
         let filters = FilterStore()
+        let libraryStore = LibraryStore()
         _favorites = State(initialValue: favorites)
         _filters = State(initialValue: filters)
-        _mapViewModel = State(initialValue: MapViewModel(filters: filters, favorites: favorites))
+        _libraryStore = State(initialValue: libraryStore)
+        _mapViewModel = State(initialValue: MapViewModel(store: libraryStore, filters: filters, favorites: favorites))
     }
 
     private func showOnMap(_ library: Library) {
@@ -44,7 +47,7 @@ struct ContentView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             tabContent(.home) {
-                HomeView(favorites: favorites, filters: filters)
+                HomeView(store: libraryStore, favorites: favorites, filters: filters)
             }
 
             if hasVisitedMap || selectedTab == .map {
@@ -55,6 +58,7 @@ struct ContentView: View {
 
             tabContent(.profile) {
                 ProfileView(
+                    store: libraryStore,
                     favorites: favorites,
                     onRequestLogOut: { showLogoutConfirmation = true }
                 )
@@ -74,7 +78,7 @@ struct ContentView: View {
                     onCancel: { showLogoutConfirmation = false },
                     onConfirm: {
                         showLogoutConfirmation = false
-                        // TODO: clear session and return to LoginView
+                        Task { await UserSessionManager.shared.logout() }
                     }
                 )
                 .transition(.opacity)
@@ -83,6 +87,7 @@ struct ContentView: View {
         .animation(.easeInOut(duration: 0.2), value: showLogoutConfirmation)
         .background(Constants.Colors.creamBg.ignoresSafeArea())
         .environment(\.showLibraryOnMap, { library in showOnMap(library) })
+        .task { await favorites.load() }
         .onChange(of: selectedTab) {
             if selectedTab == .map { hasVisitedMap = true }
         }

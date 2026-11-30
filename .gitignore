@@ -3,3 +3,7 @@
 .build/
 xcuserdata/
 build/
+
+## Secrets — distributed out-of-band, like UpliftSecrets. Holds Keys.xcconfig
+## (server URLs + Google client IDs). Keep the whole folder out of git.
+BookedSecrets/
