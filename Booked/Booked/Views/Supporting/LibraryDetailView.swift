@@ -125,13 +125,15 @@ struct LibraryDetailView: View {
 
             divider
 
-            Text(viewModel.library.spaceInfo.description)
-                .font(.system(size: 14))
-                .foregroundStyle(Constants.Colors.primaryText)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 20)
+            if viewModel.hasDescription {
+                Text(viewModel.library.spaceInfo.description)
+                    .font(.system(size: 14))
+                    .foregroundStyle(Constants.Colors.primaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 20)
 
-            divider
+                divider
+            }
 
             featuresSection
                 .padding(.vertical, 20)
@@ -189,24 +191,8 @@ struct LibraryDetailView: View {
                 .fontWeight(.medium)
                 .foregroundStyle(Constants.Colors.libraryHeading)
 
-            ForEach(viewModel.library.features.soundLevel, id: \.self) {
-                FeatureRow(
-                    icon: viewModel.soundIcon(for: $0),
-                    text: $0
-                )
-            }
-
-            FeatureRow(
-                icon: "sofa_icon",
-                text: viewModel.library.spaceInfo.category
-            )
-
-            ForEach(viewModel.library.features.spaceType, id: \.self) {
-                FeatureRow(icon: "person_icon", text: $0)
-            }
-
-            ForEach(viewModel.library.features.spaceFeatures, id: \.self) {
-                FeatureRow(icon: "monitor_icon", text: $0)
+            ForEach(viewModel.featureRows, id: \.text) { row in
+                FeatureRow(icon: row.icon, text: row.text)
             }
         }
     }

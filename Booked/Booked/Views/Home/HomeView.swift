@@ -160,6 +160,17 @@ struct HomeView: View {
                 Image(systemName: "slider.horizontal.3")
                     .font(.system(size: 20))
                     .foregroundStyle(Constants.Colors.bookedGreen)
+                    .frame(width: 32, height: 44)
+                    .overlay(alignment: .topTrailing) {
+                        if viewModel.filters.activeCount > 0 {
+                            Text("\(viewModel.filters.activeCount)")
+                                .font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(width: 16, height: 16)
+                                .background(Constants.Colors.bookedGreen, in: Circle())
+                                .offset(x: 4, y: 0)
+                        }
+                    }
             }
             .accessibilityLabel("Filters")
         }

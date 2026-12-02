@@ -51,7 +51,29 @@ final class LibraryDetailViewModel {
     // MARK: Derived state
 
     var chips: [String] {
-        [library.spaceInfo.library, library.spaceInfo.reservationType.label] + library.features.spaceFeatures
+        // Space features live in the Features section, so they aren't repeated as chips.
+        [library.spaceInfo.library, library.spaceInfo.reservationType.label]
+    }
+
+    var featureRows: [(icon: String, text: String)] {
+        var seen = Set(chips.map { $0.lowercased() })
+        var rows: [(icon: String, text: String)] = []
+
+        func add(_ icon: String, _ text: String) {
+            let key = text.trimmingCharacters(in: .whitespaces).lowercased()
+            guard !key.isEmpty, seen.insert(key).inserted else { return }
+            rows.append((icon, text))
+        }
+
+        library.features.soundLevel.forEach { add(soundIcon(for: $0), $0) }
+        add("sofa_icon", library.spaceInfo.category)
+        library.features.spaceType.forEach { add("person_icon", $0) }
+        library.features.spaceFeatures.forEach { add("monitor_icon", $0) }
+        return rows
+    }
+
+    var hasDescription: Bool {
+        !library.spaceInfo.description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     var showsBookButton: Bool {

@@ -17,7 +17,7 @@ struct ContentView: View {
     @State private var showLogoutConfirmation = false
     @State private var hasVisitedMap = false
 
-    init() {
+    init() { 
         let favorites = FavoritesStore()
         let filters = FilterStore()
         let libraryStore = LibraryStore()
