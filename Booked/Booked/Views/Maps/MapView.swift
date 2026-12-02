@@ -34,6 +34,8 @@ struct MapView: View {
             .allowsHitTesting(false)
             .animation(.easeInOut(duration: 0.3), value: viewModel.detent)
 
+            topGradient
+
             VStack(spacing: 0) {
                 MapSearchBar(
                     searchText: filters.searchText,
@@ -114,6 +116,29 @@ struct MapView: View {
         } message: {
             Text("Turn on location for Booked in Settings to see where you are on the map.")
         }
+    }
+
+    // MARK: Top gradient
+    private var topGradient: some View {
+        VStack(spacing: 0) {
+            Constants.Colors.creamBg
+                .mask(
+                    LinearGradient(
+                        stops: [
+                            .init(color: .black, location: 0),
+                            .init(color: .black.opacity(0.85), location: 0.45),
+                            .init(color: .black.opacity(0), location: 1)
+                        ],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                )
+                .frame(height: 190)
+                .ignoresSafeArea(edges: .top)
+
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .allowsHitTesting(false)
     }
 
     // MARK: Map

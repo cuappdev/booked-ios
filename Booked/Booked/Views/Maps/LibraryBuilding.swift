@@ -40,24 +40,24 @@ struct LibraryBuilding: Identifiable, Equatable {
             isOpen: true, hoursText: "Closes 10pm", isCoordinateVerified: true),
         "Olin Library": Location(
             address: "161 Ho Plaza, Ithaca, NY 14853",
-            latitude: 42.44770, longitude: -76.48500,
-            isOpen: true, hoursText: "Closes midnight", isCoordinateVerified: false),
+            latitude: 42.4477629, longitude: -76.4847197,
+            isOpen: true, hoursText: "Closes midnight", isCoordinateVerified: true),
         "Uris Library": Location(
             address: "160 Ho Plaza, Ithaca, NY 14853",
-            latitude: 42.44795, longitude: -76.48535,
-            isOpen: true, hoursText: "Closes 11pm", isCoordinateVerified: false),
+            latitude: 42.4477499, longitude: -76.4853009,
+            isOpen: true, hoursText: "Closes 11pm", isCoordinateVerified: true),
         "Catherwood Library": Location(
             address: "229 Ives Hall, Tower Road, Ithaca, NY 14853",
-            latitude: 42.44720, longitude: -76.47900,
-            isOpen: false, hoursText: nil, isCoordinateVerified: false),
+            latitude: 42.4472515, longitude: -76.4809992,
+            isOpen: false, hoursText: nil, isCoordinateVerified: true),
         "Cox Library of Music and Dance": Location(
             address: "220 Lincoln Hall, Ithaca, NY 14853",
-            latitude: 42.44470, longitude: -76.48330,
-            isOpen: true, hoursText: "Closes 10pm", isCoordinateVerified: false),
+            latitude: 42.4501699, longitude: -76.4834629,
+            isOpen: true, hoursText: "Closes 10pm", isCoordinateVerified: true),
         "Engineering Library": Location(
             address: "Carpenter Hall, Ithaca, NY 14853",
-            latitude: 42.44440, longitude: -76.48225,
-            isOpen: true, hoursText: "Open 24 hours", isCoordinateVerified: false),
+            latitude: 42.4447409, longitude: -76.4841488,
+            isOpen: true, hoursText: "Open 24 hours", isCoordinateVerified: true),
         "Kroch Asia Collections": Location(
             address: "180 Kroch Library, Ithaca, NY 14853",
             latitude: 42.4477741, longitude: -76.4841596,
@@ -68,20 +68,20 @@ struct LibraryBuilding: Identifiable, Equatable {
             isOpen: false, hoursText: nil, isCoordinateVerified: true),
         "Mathematics Library": Location(
             address: "420 Malott Hall, Ithaca, NY 14853",
-            latitude: 42.44460, longitude: -76.48090,
-            isOpen: true, hoursText: "Closes 8pm", isCoordinateVerified: false),
+            latitude: 42.4482224, longitude: -76.4802083,
+            isOpen: true, hoursText: "Closes 8pm", isCoordinateVerified: true),
         "Clark Physical Sciences Library": Location(
             address: "293 Clark Hall, Ithaca, NY 14853",
-            latitude: 42.44975, longitude: -76.48125,
-            isOpen: true, hoursText: "Open 24/7", isCoordinateVerified: false),
+            latitude: 42.4497231, longitude: -76.4812084,
+            isOpen: true, hoursText: "Open 24/7", isCoordinateVerified: true),
         "Clarke Africana Library": Location(
             address: "310 Triphammer Road, Ithaca, NY 14850",
-            latitude: 42.45590, longitude: -76.48050,
-            isOpen: false, hoursText: nil, isCoordinateVerified: false),
+            latitude: 42.4573916, longitude: -76.4822137,
+            isOpen: false, hoursText: nil, isCoordinateVerified: true),
         "Library Annex": Location(
             address: "209 Bookbank Dr, Ithaca, NY 14850",
-            latitude: 42.46900, longitude: -76.45600,
-            isOpen: false, hoursText: nil, isCoordinateVerified: false)
+            latitude: 42.4425328, longitude: -76.4576937,
+            isOpen: false, hoursText: nil, isCoordinateVerified: true)
     ]
 
     static func location(for libraryName: String) -> Location? {
